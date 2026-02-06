@@ -5,17 +5,20 @@ import { persistReducer, persistStore } from "redux-persist";
 import authReducer from "../features/auth/authSlice";
 import cartReducer from "../features/cart/cartSlice";
 import ordersReducer from "../features/orders/orderSlice";
+import catalogReducer from "../features/catalog/catalogSlice";
 
 const rootReducer = combineReducers({
   auth: authReducer,
   cart: cartReducer,
   orders: ordersReducer,
+  catalog: catalogReducer,
 });
+
 
 const persistConfig = {
   key: "root",
   storage: AsyncStorage,
-  whitelist: ["auth", "cart", "orders"],
+  whitelist: ["auth", "cart", "orders", "catalog"],
 };
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);

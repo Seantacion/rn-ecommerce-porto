@@ -7,6 +7,7 @@ export type OrderItem = {
   productId: string;
   name: string;
   price: number;
+  image: string; // ✅ snapshot juga
   qty: number;
 };
 
@@ -30,11 +31,14 @@ const initialState: OrdersState = {
   items: [],
 };
 
+const DUMMY_IMAGE = "https://picsum.photos/seed/product/600/600";
+
 function mapCartToOrderItems(cartItems: CartItem[]): OrderItem[] {
   return cartItems.map((c) => ({
     productId: c.productId,
     name: c.name,
     price: c.price,
+    image: c.image || DUMMY_IMAGE, // ✅ FIX HERE
     qty: c.qty,
   }));
 }
@@ -46,7 +50,6 @@ const ordersSlice = createSlice({
     createOrder: (
       state,
       action: PayloadAction<{
-        id: any;
         userId: string;
         cartItems: CartItem[];
         subtotal: number;
@@ -54,11 +57,13 @@ const ordersSlice = createSlice({
         total: number;
         status: OrderStatus;
         paymentMethod?: string;
+        id?: string; // ✅ optional kalau lo mau supply dari luar
       }>,
     ) => {
       const now = new Date().toISOString();
+
       const newOrder: Order = {
-        id: `ord-${Date.now()}`,
+        id: action.payload.id ?? `ord-${Date.now()}`, // ✅ pakai payload kalau ada
         userId: action.payload.userId,
         items: mapCartToOrderItems(action.payload.cartItems),
         subtotal: action.payload.subtotal,
@@ -69,7 +74,6 @@ const ordersSlice = createSlice({
         paymentMethod: action.payload.paymentMethod,
       };
 
-      // latest order di atas
       state.items.unshift(newOrder);
     },
 

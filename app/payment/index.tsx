@@ -4,10 +4,10 @@ import { Pressable, Text, View } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
 
 import {
-    clearCart,
-    selectCartSubtotal,
-    selectCartTotal,
-    selectDummyFee,
+  clearCart,
+  selectCartSubtotal,
+  selectCartTotal,
+  selectDummyFee,
 } from "../../features/cart/cartSlice";
 import { createOrder } from "../../features/orders/orderSlice";
 import type { RootState } from "../../store/store";
@@ -31,20 +31,20 @@ export default function Payment() {
 
   const canPay = cartItems.length > 0 && !!user;
 
-  const result = useMemo(() => forceResult, [forceResult]);
+  // const result = useMemo(() => forceResult, [forceResult]);
 
-  const onPayNow = () => {
+  const result = forceResult;
+
+  const onPayNow = async () => {
     if (!canPay || !user) return;
 
     const status = result === "success" ? "PAID" : "FAILED";
-
     const orderId = `ord-${Date.now()}`;
 
-    // bikin order (walau failed pun kita simpan biar ada riwayat)
     dispatch(
       createOrder({
         id: orderId,
-        userId: user.id,
+        userId: user.id ?? user.email ?? "user", // ✅ fallback biar gak undefined
         cartItems,
         subtotal,
         fee,
@@ -56,7 +56,9 @@ export default function Payment() {
 
     if (status === "PAID") {
       dispatch(clearCart());
-      notifyOrderSuccess(orderId, total);
+      try {
+        await notifyOrderSuccess(orderId, total);
+      } catch {}
     }
 
     router.replace(`/payment/result?status=${status}`);

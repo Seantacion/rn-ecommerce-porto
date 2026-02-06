@@ -1,19 +1,23 @@
 import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import { FlatList, Text, TextInput, View } from "react-native";
+import { useSelector } from "react-redux";
 
+import { RootState } from "@/store/store";
 import ProductCard from "../../components/productCard";
-import { PRODUCTS } from "../../constants/product";
 
 export default function Shop() {
   const router = useRouter();
   const [q, setQ] = useState("");
 
+  // ✅ ambil dari Redux (single source of truth)
+  const products = useSelector((s: RootState) => s.catalog.items);
+
   const filtered = useMemo(() => {
     const query = q.trim().toLowerCase();
-    if (!query) return PRODUCTS;
-    return PRODUCTS.filter((p) => p.name.toLowerCase().includes(query));
-  }, [q]);
+    if (!query) return products;
+    return products.filter((p) => p.name.toLowerCase().includes(query));
+  }, [q, products]);
 
   return (
     <View style={{ padding: 16, gap: 12 }}>

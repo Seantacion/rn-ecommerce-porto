@@ -1,6 +1,6 @@
 import { Button, Text, TextInput, View } from "react-native";
 import { useDispatch } from "react-redux";
-import { loginDummy } from "../../features/auth/authSlice";
+import { loginDummy, registerDummy } from "../../features/auth/authSlice";
 
 export default function Login() {
   const dispatch = useDispatch();
@@ -19,6 +19,18 @@ export default function Login() {
         title="Login Dummy"
         onPress={() =>
           dispatch(loginDummy({ email: "user@mail.com", password: "123" }))
+        }
+      />
+      <Button
+        title="Register Dummy"
+        onPress={() =>
+          dispatch(
+            registerDummy({
+              email: "admin@mail.com",
+              password: "123",
+              name: "admin",
+            }),
+          )
         }
       />
     </View>

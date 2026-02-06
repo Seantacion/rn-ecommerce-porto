@@ -17,13 +17,15 @@ const initialState: CartState = {
   items: [],
 };
 
+const DUMMY_IMAGE = "https://picsum.photos/seed/product/600/600";
+
 const cartSlice = createSlice({
   name: "cart",
   initialState,
   reducers: {
     addToCart: (
       state,
-      action: PayloadAction<Omit<CartItem, "qty"> & { qty?: number }>
+      action: PayloadAction<Omit<CartItem, "qty"> & { qty?: number }>,
     ) => {
       const { productId, name, price, image, qty } = action.payload;
       const existing = state.items.find((i) => i.productId === productId);
@@ -35,21 +37,25 @@ const cartSlice = createSlice({
           productId,
           name,
           price,
-          image,
+          image: image || DUMMY_IMAGE,
           qty: qty ?? 1,
         });
       }
     },
 
     removeFromCart: (state, action: PayloadAction<{ productId: string }>) => {
-      state.items = state.items.filter((i) => i.productId !== action.payload.productId);
+      state.items = state.items.filter(
+        (i) => i.productId !== action.payload.productId,
+      );
     },
 
     changeQty: (
       state,
-      action: PayloadAction<{ productId: string; qty: number }>
+      action: PayloadAction<{ productId: string; qty: number }>,
     ) => {
-      const item = state.items.find((i) => i.productId === action.payload.productId);
+      const item = state.items.find(
+        (i) => i.productId === action.payload.productId,
+      );
       if (!item) return;
 
       // qty minimal 1
@@ -62,14 +68,18 @@ const cartSlice = createSlice({
   },
 });
 
-export const { addToCart, removeFromCart, changeQty, clearCart } = cartSlice.actions;
+export const { addToCart, removeFromCart, changeQty, clearCart } =
+  cartSlice.actions;
 export default cartSlice.reducer;
 
 /** ✅ Selectors (best practice: hitung totals gak ditaruh di UI) */
 export const selectCartItems = (state: RootState) => state.cart.items;
 
 export const selectCartSubtotal = (state: RootState) =>
-  state.cart.items.reduce((sum : any, item:any) => sum + item.price * item.qty, 0);
+  state.cart.items.reduce(
+    (sum: any, item: any) => sum + item.price * item.qty,
+    0,
+  );
 
 export const selectDummyFee = (state: RootState) => {
   // contoh fee: 2% subtotal minimal 3000, maksimal 20000
